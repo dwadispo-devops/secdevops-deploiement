@@ -24,16 +24,16 @@ configMapGenerator:
       - data/pharmacies-marrakech.geojson
 images:
   - name: ghcr.io/dwadispo-devops/eureka-server
-    newTag: 524fec4db64535ad529fe1addf99aeee1cbbc2b6
+    newTag: 168898bd384cc3cbfb97d97405c0234edb3cd0fc
   - name: ghcr.io/dwadispo-devops/api-gateway
-    newTag: 524fec4db64535ad529fe1addf99aeee1cbbc2b6
+    newTag: 168898bd384cc3cbfb97d97405c0234edb3cd0fc
   - name: ghcr.io/dwadispo-devops/auth-service
-    newTag: 524fec4db64535ad529fe1addf99aeee1cbbc2b6
+    newTag: 168898bd384cc3cbfb97d97405c0234edb3cd0fc
   - name: ghcr.io/dwadispo-devops/pharmacy-service
-    newTag: 524fec4db64535ad529fe1addf99aeee1cbbc2b6
+    newTag: 168898bd384cc3cbfb97d97405c0234edb3cd0fc
   - name: ghcr.io/dwadispo-devops/medication-service
-    newTag: 524fec4db64535ad529fe1addf99aeee1cbbc2b6
+    newTag: 168898bd384cc3cbfb97d97405c0234edb3cd0fc
   - name: ghcr.io/dwadispo-devops/prescription-service
-    newTag: 524fec4db64535ad529fe1addf99aeee1cbbc2b6
+    newTag: 168898bd384cc3cbfb97d97405c0234edb3cd0fc
   - name: ghcr.io/dwadispo-devops/frontend
-    newTag: 524fec4db64535ad529fe1addf99aeee1cbbc2b6
+    newTag: 168898bd384cc3cbfb97d97405c0234edb3cd0fc
