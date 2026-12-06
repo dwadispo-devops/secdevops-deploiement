@@ -1,0 +1,155 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: pharmacy-db
+spec:
+  clusterIP: None
+  selector:
+    app: pharmacy-db
+  ports:
+    - name: postgres
+      port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: pharmacy-db
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  serviceName: pharmacy-db
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pharmacy-db
+  template:
+    metadata:
+      labels:
+        app: pharmacy-db
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: postgis/postgis:16-3.5
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - {name: POSTGRES_DB, value: "pharmacydb"}
+            - {name: POSTGRES_USER, valueFrom: {secretKeyRef: {name: dwadispo-secrets, key: db-user}}}
+            - {name: POSTGRES_PASSWORD, valueFrom: {secretKeyRef: {name: dwadispo-secrets, key: db-password}}}
+            - {name: PGDATA, value: "/var/lib/postgresql/data/pgdata"}
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pharmacy-service
+spec:
+  selector:
+    app: pharmacy-service
+  ports:
+    - name: http
+      port: 8082
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pharmacy-service
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: pharmacy-service
+  template:
+    metadata:
+      labels:
+        app: pharmacy-service
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: pharmacy-service
+          image: ghcr.io/dwadispo-devops/pharmacy-service
+          ports:
+            - name: http
+              containerPort: 8082
+          env:
+            - {name: STOCK_KAFKA_ENABLED, value: "true"}
+            - {name: COMPTES_KAFKA_ENABLED, value: "true"}
+            - {name: NOTIFICATIONS_KAFKA_ENABLED, value: "true"}
+            - {name: KAFKA_BOOTSTRAP_SERVERS, value: "kafka:9092"}
+            - {name: DB_URL, value: "jdbc:postgresql://pharmacy-db:5432/pharmacydb"}
+            - {name: DB_USER, valueFrom: {secretKeyRef: {name: dwadispo-secrets, key: db-user}}}
+            - {name: DB_PASSWORD, valueFrom: {secretKeyRef: {name: dwadispo-secrets, key: db-password}}}
+            - {name: JWT_SECRET, valueFrom: {secretKeyRef: {name: dwadispo-secrets, key: jwt-secret}}}
+            - {name: INTERNAL_API_TOKEN, valueFrom: {secretKeyRef: {name: dwadispo-secrets, key: internal-api-token}}}
+            - {name: PRESCRIPTION_SERVICE_URL, value: "http://prescription-service:8085"}
+            - {name: AUTH_SERVICE_URL, value: "http://auth-service:8081"}
+            - {name: NOTIFICATIONS_EMAIL_ENABLED, value: "true"}
+            - {name: MAIL_HOST, value: "mailpit"}
+            - {name: MAIL_PORT, value: "1025"}
+            - {name: FRONT_URL, value: "http://localhost:8088"}
+            - {name: OSM_IMPORT_ENABLED, value: "true"}
+            - {name: OSM_IMPORT_FILE, value: "/app/data/pharmacies-marrakech.geojson"}
+            - {name: OSM_IMPORT_ONLY_IF_EMPTY, value: "true"}
+            - {name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE, value: "http://eureka-server:8761/eureka/"}
+            - {name: EUREKA_INSTANCE_PREFERIPADDRESS, value: "true"}
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {memory: 768Mi}
+          startupProbe:
+            httpGet: {path: /actuator/health/liveness, port: http}
+            periodSeconds: 10
+            failureThreshold: 36
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: http}
+            periodSeconds: 20
+          readinessProbe:
+            httpGet: {path: /actuator/health/readiness, port: http}
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: osm
+              mountPath: /app/data
+              readOnly: true
+      volumes:
+        - name: osm
+          configMap:
+            name: pharmacies-osm

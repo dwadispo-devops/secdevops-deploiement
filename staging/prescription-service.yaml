@@ -1,0 +1,139 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: prescription-db
+spec:
+  clusterIP: None
+  selector:
+    app: prescription-db
+  ports:
+    - name: postgres
+      port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: prescription-db
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  serviceName: prescription-db
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prescription-db
+  template:
+    metadata:
+      labels:
+        app: prescription-db
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: pgvector/pgvector:pg16
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - {name: POSTGRES_DB, value: "prescriptiondb"}
+            - {name: POSTGRES_USER, valueFrom: {secretKeyRef: {name: dwadispo-secrets, key: db-user}}}
+            - {name: POSTGRES_PASSWORD, valueFrom: {secretKeyRef: {name: dwadispo-secrets, key: db-password}}}
+            - {name: PGDATA, value: "/var/lib/postgresql/data/pgdata"}
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prescription-service
+spec:
+  selector:
+    app: prescription-service
+  ports:
+    - name: http
+      port: 8085
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prescription-service
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: prescription-service
+  template:
+    metadata:
+      labels:
+        app: prescription-service
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: prescription-service
+          image: ghcr.io/dwadispo-devops/prescription-service
+          ports:
+            - name: http
+              containerPort: 8085
+          env:
+            - {name: COMPTES_KAFKA_ENABLED, value: "true"}
+            - {name: KAFKA_BOOTSTRAP_SERVERS, value: "kafka:9092"}
+            - {name: DB_URL, value: "jdbc:postgresql://prescription-db:5432/prescriptiondb"}
+            - {name: DB_USER, valueFrom: {secretKeyRef: {name: dwadispo-secrets, key: db-user}}}
+            - {name: DB_PASSWORD, valueFrom: {secretKeyRef: {name: dwadispo-secrets, key: db-password}}}
+            - {name: JWT_SECRET, valueFrom: {secretKeyRef: {name: dwadispo-secrets, key: jwt-secret}}}
+            - {name: PRESCRIPTION_IMAGE_KEY, valueFrom: {secretKeyRef: {name: dwadispo-secrets, key: prescription-image-key}}}
+            - {name: GEMINI_API_KEY, valueFrom: {secretKeyRef: {name: dwadispo-secrets, key: gemini-api-key, optional: true}}}
+            - {name: MEDICATION_SERVICE_URL, value: "http://medication-service:8083"}
+            - {name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE, value: "http://eureka-server:8761/eureka/"}
+            - {name: EUREKA_INSTANCE_PREFERIPADDRESS, value: "true"}
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {memory: 768Mi}
+          startupProbe:
+            httpGet: {path: /actuator/health/liveness, port: http}
+            periodSeconds: 10
+            failureThreshold: 36
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: http}
+            periodSeconds: 20
+          readinessProbe:
+            httpGet: {path: /actuator/health/readiness, port: http}
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+
