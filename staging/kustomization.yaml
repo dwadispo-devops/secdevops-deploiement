@@ -17,6 +17,7 @@ resources:
   - prescription-service.yaml
   - frontend.yaml
   - ingress.yaml
+  - medication-import.yaml
 configMapGenerator:
   - name: pharmacies-osm
     files:

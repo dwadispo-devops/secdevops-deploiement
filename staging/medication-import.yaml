@@ -1,0 +1,40 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: medication-import
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        app: medication-import
+    spec:
+      restartPolicy: Never
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: medication-import
+          image: ghcr.io/dwadispo-devops/medication-service
+          args: ["--spring.profiles.active=import"]
+          env:
+            - {name: DB_HOST, value: "medication-db"}
+            - {name: DB_PORT, value: "5432"}
+            - {name: DB_NAME, value: "medication_db"}
+            - {name: DB_USER, valueFrom: {secretKeyRef: {name: dwadispo-secrets, key: db-user}}}
+            - {name: DB_PASSWORD, valueFrom: {secretKeyRef: {name: dwadispo-secrets, key: db-password}}}
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {memory: 768Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
