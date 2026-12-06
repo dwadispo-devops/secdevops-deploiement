@@ -34,6 +34,8 @@ spec:
     spec:
       enableServiceLinks: false
       automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ghcr-pull
       securityContext:
         seccompProfile:
           type: RuntimeDefault
