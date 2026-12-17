@@ -28,7 +28,7 @@ spec:
           args:
             - |
               cp /zap/regles/zap-rules.tsv /zap/wrk/zap-rules.tsv
-              zap-baseline.py -t http://frontend:8080 -c zap-rules.tsv -m 3 -I -r rapport.html -w rapport.md
+              zap-baseline.py -t http://frontend:8080 -c zap-rules.tsv -m 3 -I -z "-silent" -r rapport.html -w rapport.md
               code=$?
               cat /zap/wrk/rapport.md
               exit $code
