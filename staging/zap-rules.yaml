@@ -1,0 +1,8 @@
+apiVersion: v1
+data:
+  zap-rules.tsv: "10062\tFAIL\t(PII Disclosure)\n10023\tFAIL\t(Information Disclosure
+    - Debug Error Messages)\n90022\tFAIL\t(Application Error Disclosure)\n10098\tFAIL\t(Cross-Domain
+    Misconfiguration)\n10010\tFAIL\t(Cookie No HttpOnly Flag)\n"
+kind: ConfigMap
+metadata:
+  name: zap-regles

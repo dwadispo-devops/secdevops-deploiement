@@ -1,0 +1,56 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: zap-baseline
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1200
+  template:
+    metadata:
+      labels:
+        app: zap-baseline
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: zap
+          image: ghcr.io/zaproxy/zaproxy:2.16.1
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              cp /zap/regles/zap-rules.tsv /zap/wrk/zap-rules.tsv
+              zap-baseline.py -t http://frontend:8080 -c zap-rules.tsv -m 3 -I -r rapport.html -w rapport.md
+              code=$?
+              cat /zap/wrk/rapport.md
+              exit $code
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 2Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: wrk
+              mountPath: /zap/wrk
+            - name: regles
+              mountPath: /zap/regles
+              readOnly: true
+      volumes:
+        - name: wrk
+          emptyDir: {}
+        - name: regles
+          configMap:
+            name: zap-regles

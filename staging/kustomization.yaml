@@ -18,6 +18,8 @@ resources:
   - frontend.yaml
   - ingress.yaml
   - medication-import.yaml
+  - zap-rules.yaml
+  - zap-baseline.yaml
 configMapGenerator:
   - name: pharmacies-osm
     files:
