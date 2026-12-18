@@ -20,6 +20,7 @@ resources:
   - medication-import.yaml
   - zap-rules.yaml
   - zap-baseline.yaml
+  - podmonitor.yaml
 configMapGenerator:
   - name: pharmacies-osm
     files:
