@@ -35,10 +35,23 @@ jobs:
       - name: Validation des manifestes
         run: docker run --rm -i ghcr.io/yannh/kubeconform:v0.6.7 -strict -ignore-missing-schemas -summary - < rendu.yaml
 
+  alertmanager:
+    name: configuration Alertmanager (amtool)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Extraire la configuration
+        run: |
+          yq '.spec.source.helm.valuesObject.alertmanager.config' argocd/monitoring.yaml > alertmanager.yml
+      - name: Vérifier la configuration
+        run: |
+          docker run --rm -v "$PWD/alertmanager.yml:/tmp/alertmanager.yml" --entrypoint amtool quay.io/prometheus/alertmanager:v0.35.1-distroless check-config /tmp/alertmanager.yml
+
   resultat:
     name: CI déploiement (résultat)
     if: always()
-    needs: [alertes, manifestes]
+    needs: [alertes, manifestes, alertmanager]
     runs-on: ubuntu-latest
     steps:
       - name: Résultat
