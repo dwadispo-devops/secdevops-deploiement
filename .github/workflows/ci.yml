@@ -17,7 +17,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Extraire les règles de la PrometheusRule
-        run: yq '{"groups": .spec.groups}' staging/alertes.yaml > tests/alertes/regles.yaml
+        run: |
+          yq '{"groups": .spec.groups}' staging/alertes.yaml > tests/alertes/regles.yaml
       - name: Vérifier la syntaxe des règles
         run: docker run --rm -v "$PWD/tests/alertes:/tests" -w /tests --entrypoint promtool quay.io/prometheus/prometheus:v3.17.0-distroless check rules regles.yaml
       - name: Tests unitaires des alertes
