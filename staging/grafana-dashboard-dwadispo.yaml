@@ -11,7 +11,7 @@ data:
       "timezone": "browser",
       "refresh": "30s",
       "schemaVersion": 39,
-      "version": 1,
+      "version": 2,
       "time": {
         "from": "now-1h",
         "to": "now"
@@ -498,11 +498,84 @@ data:
               ]
             }
           }
+        },
+        {
+          "id": 11,
+          "type": "timeseries",
+          "title": "Lignes de niveau ERROR par service (Loki)",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 28
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "expr": "sum by (app) (count_over_time({namespace=\"dwadispo-staging\"} |~ \"\\\\b(ERROR|FATAL)\\\\b\" [5m]))",
+              "legendFormat": "{{app}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "sum",
+                "max"
+              ]
+            }
+          }
+        },
+        {
+          "id": 12,
+          "type": "logs",
+          "title": "Journaux d'erreurs (niveau ERROR)",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 36
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "expr": "{namespace=\"dwadispo-staging\"} |~ \"\\\\b(ERROR|FATAL)\\\\b\""
+            }
+          ],
+          "options": {
+            "showTime": true,
+            "wrapLogMessage": true,
+            "sortOrder": "Descending",
+            "enableLogDetails": true
+          }
         }
       ]
     }
 kind: ConfigMap
 metadata:
   labels:
-    grafana_dashboard: "1"
+    grafana_dashboard: '1'
   name: grafana-dashboard-dwadispo
