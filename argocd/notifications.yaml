@@ -14,7 +14,7 @@ data:
       slack-deploiements:
         method: POST
         body: |
-          {"text": "✅ *Déploiement réussi* · {{.app.metadata.name}}\nRévision : `{{.app.status.sync.revision | trunc 7}}` · Santé : {{.app.status.health.status}}"}
+          {"text": "✅ *Déploiement réussi* · {{.app.metadata.name}}\nRévision : `{{ if .app.status.sync.revision }}{{ .app.status.sync.revision | trunc 7 }}{{ else }}{{ range $i, $r := .app.status.sync.revisions }}{{ if $i }} + {{ end }}{{ $r | trunc 7 }}{{ end }}{{ end }}` · Santé : {{.app.status.health.status}}"}
   template.app-sync-failed: |
     webhook:
       slack-deploiements:
@@ -29,7 +29,7 @@ data:
           {"text": "⚠️ *Application dégradée* · {{.app.metadata.name}}\nSanté : {{.app.status.health.status}}"}
   trigger.on-deployed: |
     - description: Synchronisation réussie et application en bonne santé
-      oncePer: app.status.operationState?.syncResult?.revision
+      oncePer: app.status.operationState?.finishedAt
       send: [app-deployed]
       when: app.status.operationState != nil and app.status.operationState.phase in ['Succeeded'] and app.status.health.status == 'Healthy'
   trigger.on-sync-failed: |
