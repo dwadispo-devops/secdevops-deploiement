@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-notifications-cm
+  namespace: argocd
+data:
+  service.webhook.slack-deploiements: |
+    url: $slack-deploiements-url
+    headers:
+      - name: Content-Type
+        value: application/json
+  template.app-deployed: |
+    webhook:
+      slack-deploiements:
+        method: POST
+        body: |
+          {"text": "✅ *Déploiement réussi* · {{.app.metadata.name}}\nRévision : `{{.app.status.sync.revision | trunc 7}}` · Santé : {{.app.status.health.status}}"}
+  template.app-sync-failed: |
+    webhook:
+      slack-deploiements:
+        method: POST
+        body: |
+          {"text": "❌ *Échec de déploiement* · {{.app.metadata.name}}\nPhase : {{.app.status.operationState.phase}}\nMessage : {{.app.status.operationState.message | trunc 200}}"}
+  template.app-health-degraded: |
+    webhook:
+      slack-deploiements:
+        method: POST
+        body: |
+          {"text": "⚠️ *Application dégradée* · {{.app.metadata.name}}\nSanté : {{.app.status.health.status}}"}
+  trigger.on-deployed: |
+    - description: Synchronisation réussie et application en bonne santé
+      oncePer: app.status.operationState?.syncResult?.revision
+      send: [app-deployed]
+      when: app.status.operationState != nil and app.status.operationState.phase in ['Succeeded'] and app.status.health.status == 'Healthy'
+  trigger.on-sync-failed: |
+    - description: Échec de la synchronisation
+      send: [app-sync-failed]
+      when: app.status.operationState != nil and app.status.operationState.phase in ['Error', 'Failed']
+  trigger.on-health-degraded: |
+    - description: Application dégradée
+      send: [app-health-degraded]
+      when: app.status.health.status == 'Degraded'
