@@ -1,0 +1,47 @@
+name: CI déploiement
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  alertes:
+    name: tests des alertes (promtool)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Extraire les règles de la PrometheusRule
+        run: |
+          yq '{"groups": .spec.groups}' staging/alertes.yaml > tests/alertes/regles.yaml
+      - name: Vérifier la syntaxe des règles
+        run: docker run --rm -v "$PWD/tests/alertes:/tests" -w /tests --entrypoint promtool quay.io/prometheus/prometheus:v3.17.0-distroless check rules regles.yaml
+      - name: Tests unitaires des alertes
+        run: docker run --rm -v "$PWD/tests/alertes:/tests" -w /tests --entrypoint promtool quay.io/prometheus/prometheus:v3.17.0-distroless test rules tests.yaml
+
+  manifestes:
+    name: validation des manifestes (kubeconform)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Rendu kustomize du staging
+        run: kubectl kustomize staging > rendu.yaml
+      - name: Validation des manifestes
+        run: docker run --rm -i ghcr.io/yannh/kubeconform:v0.6.7 -strict -ignore-missing-schemas -summary - < rendu.yaml
+
+  resultat:
+    name: CI déploiement (résultat)
+    if: always()
+    needs: [alertes, manifestes]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Résultat
+        env:
+          ECHEC: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: if [ "$ECHEC" = "true" ]; then echo "Au moins un contrôle a échoué"; exit 1; fi

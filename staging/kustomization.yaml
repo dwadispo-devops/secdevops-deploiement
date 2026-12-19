@@ -22,6 +22,7 @@ resources:
   - zap-baseline.yaml
   - podmonitor.yaml
   - grafana-dashboard-dwadispo.yaml
+  - alertes.yaml
 configMapGenerator:
   - name: pharmacies-osm
     files:

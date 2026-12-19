@@ -1,0 +1,66 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: dwadispo-alertes
+spec:
+  groups:
+  - name: dwadispo.application
+    rules:
+    - alert: DwaDispoComposantIndisponible
+      expr: kube_deployment_status_replicas_available{namespace="dwadispo-staging"} < 1
+      for: 2m
+      labels:
+        severity: critical
+      annotations:
+        summary: Composant {{ $labels.deployment }} indisponible
+    - alert: DwaDispoBaseIndisponible
+      expr: kube_statefulset_status_replicas_ready{namespace="dwadispo-staging"} < 1
+      for: 2m
+      labels:
+        severity: critical
+      annotations:
+        summary: Base de données {{ $labels.statefulset }} indisponible
+    - alert: DwaDispoMetriquesInjoignables
+      expr: up{job="dwadispo-staging/dwadispo-services"} == 0
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: Métriques de {{ $labels.container }} injoignables
+    - alert: DwaDispoErreurs5xx
+      expr: sum by (application) (rate(http_server_requests_seconds_count{namespace="dwadispo-staging",uri!~"/actuator.*",status=~"5.."}[5m])) / sum by (application) (rate(http_server_requests_seconds_count{namespace="dwadispo-staging",uri!~"/actuator.*"}[5m])) > 0.05
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: Plus de 5 % d'erreurs 5xx sur {{ $labels.application }}
+    - alert: DwaDispoRedemarragesEnBoucle
+      expr: increase(kube_pod_container_status_restarts_total{namespace="dwadispo-staging"}[15m]) > 3
+      for: 1m
+      labels:
+        severity: warning
+      annotations:
+        summary: '{{ $labels.container }} redémarre en boucle'
+  - name: dwadispo.vm
+    rules:
+    - alert: VMDisquePresquePlein
+      expr: 100 * (1 - node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}) > 80
+      for: 10m
+      labels:
+        severity: warning
+      annotations:
+        summary: Disque de la VM rempli à plus de 80 %
+    - alert: VMCpuSature
+      expr: 100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 90
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: CPU de la VM au-dessus de 90 %
+    - alert: VMMemoireSaturee
+      expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 90
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: Mémoire de la VM au-dessus de 90 %
