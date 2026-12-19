@@ -36,7 +36,7 @@ jobs:
         run: docker run --rm -i ghcr.io/yannh/kubeconform:v0.6.7 -strict -ignore-missing-schemas -summary - < rendu.yaml
       - name: Validation des manifestes Argo CD
         run: |
-          docker run --rm -v "$PWD/argocd:/argocd" ghcr.io/yannh/kubeconform:v0.6.7 -strict -ignore-missing-schemas -summary /argocd
+          docker run --rm -v "$PWD/argocd:/argocd" -v "$PWD/bootstrap:/bootstrap" ghcr.io/yannh/kubeconform:v0.6.7 -strict -ignore-missing-schemas -summary /argocd /bootstrap
 
   alertmanager:
     name: configuration Alertmanager (amtool)
