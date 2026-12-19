@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dwadispo-racine
+  namespace: argocd
+  annotations:
+    notifications.argoproj.io/subscribe.on-sync-failed.slack-deploiements: ""
+    notifications.argoproj.io/subscribe.on-health-degraded.slack-deploiements: ""
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/dwadispo-devops/secdevops-deploiement.git
+    targetRevision: main
+    path: argocd
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
