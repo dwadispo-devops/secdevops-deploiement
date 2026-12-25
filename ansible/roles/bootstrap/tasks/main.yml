@@ -12,7 +12,7 @@
     kind: Pod
     field_selectors:
       - status.phase=Unknown
-  register: pods_inconnus
+  register: bootstrap_pods_inconnus
 
 - name: Supprimer les pods restés dans un état inconnu
   kubernetes.core.k8s:
@@ -20,6 +20,6 @@
     kind: Pod
     namespace: "{{ item.metadata.namespace }}"
     name: "{{ item.metadata.name }}"
-  loop: "{{ pods_inconnus.resources }}"
+  loop: "{{ bootstrap_pods_inconnus.resources }}"
   loop_control:
     label: "{{ item.metadata.namespace }}/{{ item.metadata.name }}"

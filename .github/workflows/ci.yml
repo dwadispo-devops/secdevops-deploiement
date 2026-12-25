@@ -57,14 +57,18 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
       - name: Installer Ansible aux versions figées
         run: |
-          python3 -m venv /tmp/ansible
+          python -m venv /tmp/ansible
+          echo "/tmp/ansible/bin" >> "$GITHUB_PATH"
           /tmp/ansible/bin/pip install --quiet -r ansible/requirements.txt
           /tmp/ansible/bin/ansible-galaxy collection install -r ansible/requirements.yml
       - name: Vérifier le code Ansible
         working-directory: ansible
-        run: /tmp/ansible/bin/ansible-lint
+        run: ansible-lint
 
   resultat:
     name: CI déploiement (résultat)
