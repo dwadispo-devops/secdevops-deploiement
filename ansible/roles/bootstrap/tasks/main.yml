@@ -1,0 +1,25 @@
+- name: Créer l'application racine d'Argo CD
+  kubernetes.core.k8s:
+    state: present
+    src: "{{ playbook_dir }}/../bootstrap/racine.yaml"
+    apply: true
+    server_side_apply:
+      field_manager: ansible-bootstrap
+      force_conflicts: true
+
+- name: Rechercher les pods restés dans un état inconnu
+  kubernetes.core.k8s_info:
+    kind: Pod
+    field_selectors:
+      - status.phase=Unknown
+  register: pods_inconnus
+
+- name: Supprimer les pods restés dans un état inconnu
+  kubernetes.core.k8s:
+    state: absent
+    kind: Pod
+    namespace: "{{ item.metadata.namespace }}"
+    name: "{{ item.metadata.name }}"
+  loop: "{{ pods_inconnus.resources }}"
+  loop_control:
+    label: "{{ item.metadata.namespace }}/{{ item.metadata.name }}"

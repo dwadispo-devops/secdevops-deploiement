@@ -5,3 +5,4 @@
       become: true
     - role: argocd
     - role: secrets
+    - role: bootstrap
