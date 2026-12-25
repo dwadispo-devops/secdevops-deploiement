@@ -1,0 +1,44 @@
+name: Métriques DORA
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "dora/**"
+      - ".github/workflows/dora.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  dora:
+    name: calcul des métriques DORA
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: deploiement
+          fetch-depth: 0
+      - uses: actions/checkout@v5
+        with:
+          repository: dwadispo-devops/secdevops
+          ref: develop
+          path: app
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Calculer les métriques
+        run: |
+          python deploiement/dora/dora.py --app app --app-branche HEAD --deploiement deploiement --deploiement-branche HEAD --markdown dora.md --json dora.json
+          cat dora.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dora
+          path: |
+            dora.md
+            dora.json
+          retention-days: 90
