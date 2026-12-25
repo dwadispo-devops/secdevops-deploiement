@@ -23,6 +23,13 @@ jobs:
         run: docker run --rm -v "$PWD/tests/alertes:/tests" -w /tests --entrypoint promtool quay.io/prometheus/prometheus:v3.17.0-distroless check rules regles.yaml
       - name: Tests unitaires des alertes
         run: docker run --rm -v "$PWD/tests/alertes:/tests" -w /tests --entrypoint promtool quay.io/prometheus/prometheus:v3.17.0-distroless test rules tests.yaml
+      - name: Extraire les règles DORA
+        run: |
+          yq '.spec' staging/dora-regles.yaml > tests/dora/regles.yaml
+      - name: Tests unitaires des règles DORA
+        run: |
+          docker run --rm -v "$PWD/tests/dora:/tests" -w /tests --entrypoint promtool quay.io/prometheus/prometheus:v3.17.0-distroless check rules regles.yaml
+          docker run --rm -v "$PWD/tests/dora:/tests" -w /tests --entrypoint promtool quay.io/prometheus/prometheus:v3.17.0-distroless test rules tests.yaml
 
   manifestes:
     name: validation des manifestes (kubeconform)
