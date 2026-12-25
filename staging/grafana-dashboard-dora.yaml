@@ -231,7 +231,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "sum_over_time(dora:application_degradee[$__range]) / clamp_min(sum_over_time(dora:debut_incident[$__range]), 1)",
+              "expr": "sum_over_time(dora:application_degradee[$__range]) / (sum_over_time(dora:debut_incident[$__range]) > 0)",
               "instant": true
             }
           ],
@@ -271,7 +271,8 @@ data:
                   }
                 ]
               },
-              "decimals": 0
+              "decimals": 0,
+              "noValue": "aucun incident"
             },
             "overrides": []
           }
