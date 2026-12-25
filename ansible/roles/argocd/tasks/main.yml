@@ -1,0 +1,44 @@
+- name: Créer le namespace argocd
+  kubernetes.core.k8s:
+    api_version: v1
+    kind: Namespace
+    name: argocd
+    state: present
+
+- name: Créer le dossier de travail de Kustomize
+  ansible.builtin.file:
+    path: /tmp/argocd-installation
+    state: directory
+    mode: "0700"
+  check_mode: false
+
+- name: Écrire la personnalisation de l'installation d'Argo CD
+  ansible.builtin.template:
+    src: kustomization.yaml.j2
+    dest: /tmp/argocd-installation/kustomization.yaml
+    mode: "0600"
+  check_mode: false
+
+- name: Installer Argo CD
+  kubernetes.core.k8s:
+    state: present
+    namespace: argocd
+    definition: "{{ lookup('kubernetes.core.kustomize', dir='/tmp/argocd-installation') | from_yaml_all | list }}"
+    apply: true
+    server_side_apply:
+      field_manager: ansible
+      force_conflicts: true
+
+- name: Attendre que les composants d'Argo CD soient disponibles
+  kubernetes.core.k8s_info:
+    kind: Deployment
+    namespace: argocd
+    name: "{{ item }}"
+    wait: true
+    wait_condition:
+      type: Available
+      status: "True"
+    wait_timeout: 600
+  loop: >-
+    {{ ['argocd-server', 'argocd-repo-server', 'argocd-redis']
+    + (argocd_repliques | dict2items | selectattr('value', 'gt', 0) | map(attribute='key') | list) }}
