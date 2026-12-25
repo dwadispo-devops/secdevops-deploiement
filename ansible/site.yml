@@ -6,3 +6,5 @@
     - role: argocd
     - role: secrets
     - role: bootstrap
+    - role: automatisation
+      become: true

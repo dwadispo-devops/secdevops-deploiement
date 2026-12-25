@@ -7,7 +7,7 @@
 
 - name: Créer le dossier de travail de Kustomize
   ansible.builtin.file:
-    path: /tmp/argocd-installation
+    path: "{{ argocd_dossier_travail }}"
     state: directory
     mode: "0700"
   check_mode: false
@@ -15,7 +15,7 @@
 - name: Écrire la personnalisation de l'installation d'Argo CD
   ansible.builtin.template:
     src: kustomization.yaml.j2
-    dest: /tmp/argocd-installation/kustomization.yaml
+    dest: "{{ argocd_dossier_travail }}/kustomization.yaml"
     mode: "0600"
   check_mode: false
 
@@ -23,7 +23,7 @@
   kubernetes.core.k8s:
     state: present
     namespace: argocd
-    definition: "{{ lookup('kubernetes.core.kustomize', dir='/tmp/argocd-installation') | from_yaml_all | list }}"
+    definition: "{{ lookup('kubernetes.core.kustomize', dir=argocd_dossier_travail) | from_yaml_all | list }}"
     apply: true
     server_side_apply:
       field_manager: ansible-argocd
