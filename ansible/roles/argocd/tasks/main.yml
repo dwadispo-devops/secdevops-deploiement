@@ -26,7 +26,7 @@
     definition: "{{ lookup('kubernetes.core.kustomize', dir='/tmp/argocd-installation') | from_yaml_all | list }}"
     apply: true
     server_side_apply:
-      field_manager: ansible
+      field_manager: ansible-argocd
       force_conflicts: true
 
 - name: Attendre que les composants d'Argo CD soient disponibles
