@@ -51,10 +51,29 @@ jobs:
         run: |
           docker run --rm -v "$PWD/alertmanager.yml:/tmp/alertmanager.yml" --entrypoint amtool quay.io/prometheus/alertmanager:v0.35.1-distroless check-config /tmp/alertmanager.yml
 
+  ansible:
+    name: vérification Ansible (ansible-lint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Installer Ansible aux versions figées
+        run: |
+          python -m venv /tmp/ansible
+          echo "/tmp/ansible/bin" >> "$GITHUB_PATH"
+          /tmp/ansible/bin/pip install --quiet -r ansible/requirements.txt
+          /tmp/ansible/bin/ansible-galaxy collection install -r ansible/requirements.yml
+      - name: Vérifier le code Ansible
+        working-directory: ansible
+        run: ansible-lint
+
   resultat:
     name: CI déploiement (résultat)
     if: always()
-    needs: [alertes, manifestes, alertmanager]
+    needs: [alertes, manifestes, alertmanager, ansible]
     runs-on: ubuntu-latest
     steps:
       - name: Résultat

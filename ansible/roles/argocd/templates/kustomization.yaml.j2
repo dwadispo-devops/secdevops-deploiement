@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+resources:
+  - https://raw.githubusercontent.com/argoproj/argo-cd/{{ argocd_version }}/manifests/install.yaml
+patches:
+{% for composant, repliques in argocd_repliques.items() %}
+  - target:
+      kind: Deployment
+      name: {{ composant }}
+    patch: |-
+      - op: add
+        path: /spec/replicas
+        value: {{ repliques }}
+{% endfor %}

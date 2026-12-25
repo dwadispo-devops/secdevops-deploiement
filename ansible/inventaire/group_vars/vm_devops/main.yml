@@ -1,0 +1,27 @@
+utilisateur_admin: fati
+k3s_version: v1.37.3+k3s1
+k3s_dns_amont: 192.168.169.2
+k3s_kubelet_args:
+  - runtime-request-timeout=30m
+argocd_version: v3.6.4
+argocd_repliques:
+  argocd-applicationset-controller: 0
+  argocd-dex-server: 0
+  argocd-notifications-controller: 1
+secrets_kubernetes:
+  - namespace: monitoring
+    nom: grafana-admin
+    donnees: "{{ vault_grafana_admin }}"
+  - namespace: monitoring
+    nom: alertmanager-slack
+    donnees: "{{ vault_alertmanager_slack }}"
+  - namespace: argocd
+    nom: argocd-notifications-secret
+    donnees: "{{ vault_argocd_notifications }}"
+  - namespace: dwadispo-staging
+    nom: dwadispo-secrets
+    donnees: "{{ vault_dwadispo_secrets }}"
+  - namespace: dwadispo-staging
+    nom: ghcr-pull
+    type: kubernetes.io/dockerconfigjson
+    donnees: "{{ vault_ghcr_pull }}"
