@@ -8,4 +8,5 @@ Type=oneshot
 Environment=ANSIBLE_CONFIG={{ automatisation_dossier }}/ansible/ansible.cfg
 Environment=ANSIBLE_COLLECTIONS_PATH=/home/{{ utilisateur_admin }}/.ansible/collections
 Environment=K8S_AUTH_KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-ExecStart=/home/{{ utilisateur_admin }}/.local/bin/ansible-pull --url {{ automatisation_depot }} --checkout {{ automatisation_branche }} --directory {{ automatisation_dossier }} --inventory {{ automatisation_dossier }}/ansible/inventaire/hosts.yml --limit vm_devops --vault-password-file /home/{{ utilisateur_admin }}/.config/dwadispo/vault-pass ansible/site.yml
+Environment=ANSIBLE_VAULT_PASSWORD_FILE=/home/{{ utilisateur_admin }}/.config/dwadispo/vault-pass
+ExecStart=/home/{{ utilisateur_admin }}/.local/bin/ansible-pull --url {{ automatisation_depot }} --checkout {{ automatisation_branche }} --directory {{ automatisation_dossier }} --inventory {{ automatisation_dossier }}/ansible/inventaire/hosts.yml --limit vm_devops ansible/site.yml
