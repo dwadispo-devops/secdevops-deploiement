@@ -1,0 +1,5 @@
+utilisateur_admin: fati
+k3s_version: v1.37.3+k3s1
+k3s_dns_amont: 192.168.169.2
+k3s_kubelet_args:
+  - runtime-request-timeout=30m

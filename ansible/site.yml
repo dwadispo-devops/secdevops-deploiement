@@ -1,0 +1,5 @@
+- name: Provisionner la VM DwaDispo
+  hosts: vm_devops
+  roles:
+    - role: k3s
+      become: true

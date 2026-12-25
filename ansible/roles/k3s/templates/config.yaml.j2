@@ -1,0 +1,5 @@
+kubelet-arg:
+{% for argument in k3s_kubelet_args %}
+  - "{{ argument }}"
+{% endfor %}
+resolv-conf: "/etc/rancher/k3s/resolv.conf"

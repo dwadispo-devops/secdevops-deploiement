@@ -1,0 +1,3 @@
+profile: production
+exclude_paths:
+  - inventaire/group_vars/vm_devops/vault.yml

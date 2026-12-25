@@ -1,0 +1,70 @@
+- name: Créer le dossier de configuration de k3s
+  ansible.builtin.file:
+    path: /etc/rancher/k3s
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Écrire le résolveur DNS de k3s
+  ansible.builtin.template:
+    src: resolv.conf.j2
+    dest: /etc/rancher/k3s/resolv.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Redémarrer k3s
+
+- name: Écrire la configuration de k3s
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: /etc/rancher/k3s/config.yaml
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Redémarrer k3s
+
+- name: Lire la version installée de k3s
+  ansible.builtin.command: /usr/local/bin/k3s --version
+  register: k3s_installe
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Installer k3s
+  when: k3s_version not in (k3s_installe.stdout | default(''))
+  block:
+    - name: Télécharger le script officiel d'installation de k3s
+      ansible.builtin.get_url:
+        url: https://get.k3s.io
+        dest: /tmp/installer-k3s.sh
+        mode: "0755"
+
+    - name: Lancer l'installation de k3s
+      ansible.builtin.command: /tmp/installer-k3s.sh
+      environment:
+        INSTALL_K3S_VERSION: "{{ k3s_version }}"
+      changed_when: true
+
+- name: Démarrer k3s et l'activer au démarrage
+  ansible.builtin.systemd_service:
+    name: k3s
+    state: started
+    enabled: true
+
+- name: Créer le dossier kubectl de l'administrateur
+  ansible.builtin.file:
+    path: "/home/{{ utilisateur_admin }}/.kube"
+    state: directory
+    owner: "{{ utilisateur_admin }}"
+    group: "{{ utilisateur_admin }}"
+    mode: "0700"
+
+- name: Donner l'accès kubectl à l'administrateur
+  ansible.builtin.copy:
+    src: /etc/rancher/k3s/k3s.yaml
+    dest: "/home/{{ utilisateur_admin }}/.kube/config"
+    remote_src: true
+    owner: "{{ utilisateur_admin }}"
+    group: "{{ utilisateur_admin }}"
+    mode: "0600"
