@@ -25,6 +25,17 @@ spec:
         kubeEtcd:
           enabled: false
         prometheus:
+          additionalServiceMonitors:
+            - name: argocd-metrics
+              namespaceSelector:
+                matchNames:
+                  - argocd
+              selector:
+                matchLabels:
+                  app.kubernetes.io/name: argocd-metrics
+              endpoints:
+                - port: metrics
+                  interval: 30s
           prometheusSpec:
             retention: 7d
             retentionSize: 4GB
