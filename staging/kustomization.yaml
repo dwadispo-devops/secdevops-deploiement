@@ -23,6 +23,8 @@ resources:
   - podmonitor.yaml
   - grafana-dashboard-dwadispo.yaml
   - alertes.yaml
+  - dora-regles.yaml
+  - grafana-dashboard-dora.yaml
 configMapGenerator:
   - name: pharmacies-osm
     files:

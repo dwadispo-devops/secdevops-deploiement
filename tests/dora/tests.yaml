@@ -1,0 +1,50 @@
+rule_files:
+  - regles.yaml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'argocd_app_sync_total{name="dwadispo-staging", phase="Succeeded"}'
+        values: '1 1 2 2 3 3'
+      - series: 'argocd_app_sync_total{name="dwadispo-staging", phase="Failed"}'
+        values: '0 0 0 1 1 1'
+      - series: 'argocd_app_info{name="dwadispo-staging", health_status="Healthy"}'
+        values: '1 1 stale _ 1 1'
+      - series: 'argocd_app_info{name="dwadispo-staging", health_status="Degraded"}'
+        values: '_ _ 1 1 stale _'
+    promql_expr_test:
+      - expr: dora:synchronisations_reussies:total
+        eval_time: 5m
+        exp_samples:
+          - labels: 'dora:synchronisations_reussies:total'
+            value: 3
+      - expr: dora:synchronisations_en_echec:total
+        eval_time: 5m
+        exp_samples:
+          - labels: 'dora:synchronisations_en_echec:total'
+            value: 1
+      - expr: dora:application_degradee
+        eval_time: 3m
+        exp_samples:
+          - labels: 'dora:application_degradee'
+            value: 1
+      - expr: dora:application_degradee
+        eval_time: 5m
+        exp_samples:
+          - labels: 'dora:application_degradee'
+            value: 0
+      - expr: dora:debut_incident
+        eval_time: 2m
+        exp_samples:
+          - labels: 'dora:debut_incident'
+            value: 1
+      - expr: dora:debut_incident
+        eval_time: 3m
+        exp_samples:
+          - labels: 'dora:debut_incident'
+            value: 0
+      - expr: sum_over_time(dora:application_degradee[10m])
+        eval_time: 5m
+        exp_samples:
+          - labels: '{}'
+            value: 2

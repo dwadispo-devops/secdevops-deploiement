@@ -1,0 +1,17 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: dwadispo-dora
+spec:
+  groups:
+    - name: dwadispo-dora
+      interval: 1m
+      rules:
+        - record: dora:synchronisations_reussies:total
+          expr: sum(argocd_app_sync_total{name="dwadispo-staging", phase="Succeeded"}) or vector(0)
+        - record: dora:synchronisations_en_echec:total
+          expr: sum(argocd_app_sync_total{name="dwadispo-staging", phase=~"Error|Failed"}) or vector(0)
+        - record: dora:application_degradee
+          expr: max(argocd_app_info{name="dwadispo-staging", health_status=~"Degraded|Missing|Unknown"}) or vector(0)
+        - record: dora:debut_incident
+          expr: dora:application_degradee > bool (dora:application_degradee offset 1m)
