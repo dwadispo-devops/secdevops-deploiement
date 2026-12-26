@@ -12,6 +12,7 @@ resources:
   - limitrange.yaml
   - networkpolicy.yaml
 patches:
+  - path: patches/sans-import.yaml
   - path: patches/java-api-gateway.yaml
   - path: patches/java-auth-service.yaml
   - path: patches/java-eureka-server.yaml
@@ -56,3 +57,30 @@ images:
     newTag: 3dde709ad9a259e96374bf6732e5c5b076154279
   - name: ghcr.io/dwadispo-devops/e2e
     newTag: 3dde709ad9a259e96374bf6732e5c5b076154279
+replicas:
+  - name: api-gateway
+    count: 0
+  - name: auth-service
+    count: 0
+  - name: eureka-server
+    count: 0
+  - name: frontend
+    count: 0
+  - name: kafka
+    count: 0
+  - name: mailpit
+    count: 0
+  - name: medication-service
+    count: 0
+  - name: pharmacy-service
+    count: 0
+  - name: prescription-service
+    count: 0
+  - name: auth-db
+    count: 0
+  - name: medication-db
+    count: 0
+  - name: pharmacy-db
+    count: 0
+  - name: prescription-db
+    count: 0
