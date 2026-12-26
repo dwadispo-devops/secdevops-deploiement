@@ -62,25 +62,9 @@ replicas:
     count: 0
   - name: auth-service
     count: 0
-  - name: eureka-server
-    count: 0
-  - name: frontend
-    count: 0
-  - name: kafka
-    count: 0
-  - name: mailpit
-    count: 0
   - name: medication-service
     count: 0
   - name: pharmacy-service
     count: 0
   - name: prescription-service
-    count: 0
-  - name: auth-db
-    count: 0
-  - name: medication-db
-    count: 0
-  - name: pharmacy-db
-    count: 0
-  - name: prescription-db
     count: 0
