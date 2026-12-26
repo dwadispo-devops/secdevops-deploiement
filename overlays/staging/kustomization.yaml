@@ -8,7 +8,6 @@ labels:
 resources:
   - ../../base
   - namespace.yaml
-  - mailpit.yaml
   - zap-rules.yaml
   - zap-baseline.yaml
   - e2e-playwright.yaml

@@ -25,6 +25,13 @@ secrets_kubernetes:
     nom: ghcr-pull
     type: kubernetes.io/dockerconfigjson
     donnees: "{{ vault_ghcr_pull }}"
+  - namespace: dwadispo-prod
+    nom: dwadispo-secrets
+    donnees: "{{ vault_dwadispo_secrets_prod }}"
+  - namespace: dwadispo-prod
+    nom: ghcr-pull
+    type: kubernetes.io/dockerconfigjson
+    donnees: "{{ vault_ghcr_pull }}"
 automatisation_depot: https://github.com/dwadispo-devops/secdevops-deploiement.git
 automatisation_branche: main
 automatisation_dossier: /var/lib/dwadispo-ansible
