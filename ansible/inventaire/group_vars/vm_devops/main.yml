@@ -29,3 +29,4 @@ automatisation_depot: https://github.com/dwadispo-devops/secdevops-deploiement.g
 automatisation_branche: main
 automatisation_dossier: /var/lib/dwadispo-ansible
 automatisation_intervalle: 30min
+k3s_traefik_politique_trafic: Local

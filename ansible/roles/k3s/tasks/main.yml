@@ -46,6 +46,14 @@
         INSTALL_K3S_VERSION: "{{ k3s_version }}"
       changed_when: true
 
+- name: Configurer Traefik pour conserver l'adresse des clients
+  ansible.builtin.template:
+    src: traefik-config.yaml.j2
+    dest: /var/lib/rancher/k3s/server/manifests/traefik-config.yaml
+    owner: root
+    group: root
+    mode: "0600"
+
 - name: Démarrer k3s et l'activer au démarrage
   ansible.builtin.systemd_service:
     name: k3s
