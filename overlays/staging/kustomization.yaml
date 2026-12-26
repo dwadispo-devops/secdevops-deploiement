@@ -6,18 +6,9 @@ labels:
       app.kubernetes.io/part-of: dwadispo
       environment: staging
 resources:
+  - ../../base
   - namespace.yaml
-  - kafka.yaml
   - mailpit.yaml
-  - eureka-server.yaml
-  - api-gateway.yaml
-  - auth-service.yaml
-  - pharmacy-service.yaml
-  - medication-service.yaml
-  - prescription-service.yaml
-  - frontend.yaml
-  - ingress.yaml
-  - medication-import.yaml
   - zap-rules.yaml
   - zap-baseline.yaml
   - e2e-playwright.yaml
@@ -31,9 +22,6 @@ configMapGenerator:
   - name: k6-scenario
     files:
       - charge/charge.js
-  - name: pharmacies-osm
-    files:
-      - data/pharmacies-marrakech.geojson
 images:
   - name: ghcr.io/dwadispo-devops/eureka-server
     newTag: df4ee502bdfffc9ea8d6a3d1a8a12756d8e02f03
