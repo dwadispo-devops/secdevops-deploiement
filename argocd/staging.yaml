@@ -12,7 +12,7 @@ spec:
   source:
     repoURL: https://github.com/dwadispo-devops/secdevops-deploiement.git
     targetRevision: main
-    path: staging
+    path: overlays/staging
   destination:
     server: https://kubernetes.default.svc
     namespace: dwadispo-staging
