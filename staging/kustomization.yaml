@@ -21,12 +21,16 @@ resources:
   - zap-rules.yaml
   - zap-baseline.yaml
   - e2e-playwright.yaml
+  - charge/k6-charge.yaml
   - podmonitor.yaml
   - grafana-dashboard-dwadispo.yaml
   - alertes.yaml
   - dora-regles.yaml
   - grafana-dashboard-dora.yaml
 configMapGenerator:
+  - name: k6-scenario
+    files:
+      - charge/charge.js
   - name: pharmacies-osm
     files:
       - data/pharmacies-marrakech.geojson
