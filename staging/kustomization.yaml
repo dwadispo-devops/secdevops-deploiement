@@ -20,6 +20,7 @@ resources:
   - medication-import.yaml
   - zap-rules.yaml
   - zap-baseline.yaml
+  - e2e-playwright.yaml
   - podmonitor.yaml
   - grafana-dashboard-dwadispo.yaml
   - alertes.yaml
@@ -43,4 +44,6 @@ images:
   - name: ghcr.io/dwadispo-devops/prescription-service
     newTag: df4ee502bdfffc9ea8d6a3d1a8a12756d8e02f03
   - name: ghcr.io/dwadispo-devops/frontend
+    newTag: df4ee502bdfffc9ea8d6a3d1a8a12756d8e02f03
+  - name: ghcr.io/dwadispo-devops/e2e
     newTag: df4ee502bdfffc9ea8d6a3d1a8a12756d8e02f03

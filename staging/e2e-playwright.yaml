@@ -1,0 +1,55 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: e2e-playwright
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        app: e2e-playwright
+    spec:
+      restartPolicy: Never
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: playwright
+          image: ghcr.io/dwadispo-devops/e2e
+          env:
+            - name: E2E_BASE_URL
+              value: http://frontend:8080
+            - name: E2E_API_URL
+              value: http://api-gateway:8080
+            - name: E2E_SWAGGER_UI
+              value: "false"
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "1"
+              memory: 2Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: memoire-partagee
+              mountPath: /dev/shm
+      volumes:
+        - name: memoire-partagee
+          emptyDir:
+            medium: Memory
+            sizeLimit: 512Mi
