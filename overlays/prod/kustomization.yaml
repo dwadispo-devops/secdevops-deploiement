@@ -42,21 +42,21 @@ patches:
         value: dwadispo.192.168.169.128.nip.io
 images:
   - name: ghcr.io/dwadispo-devops/eureka-server
-    newTag: 3dde709ad9a259e96374bf6732e5c5b076154279
+    newTag: v1.0.0
   - name: ghcr.io/dwadispo-devops/api-gateway
-    newTag: 3dde709ad9a259e96374bf6732e5c5b076154279
+    newTag: v1.0.0
   - name: ghcr.io/dwadispo-devops/auth-service
-    newTag: 3dde709ad9a259e96374bf6732e5c5b076154279
+    newTag: v1.0.0
   - name: ghcr.io/dwadispo-devops/pharmacy-service
-    newTag: 3dde709ad9a259e96374bf6732e5c5b076154279
+    newTag: v1.0.0
   - name: ghcr.io/dwadispo-devops/medication-service
-    newTag: 3dde709ad9a259e96374bf6732e5c5b076154279
+    newTag: v1.0.0
   - name: ghcr.io/dwadispo-devops/prescription-service
-    newTag: 3dde709ad9a259e96374bf6732e5c5b076154279
+    newTag: v1.0.0
   - name: ghcr.io/dwadispo-devops/frontend
-    newTag: 3dde709ad9a259e96374bf6732e5c5b076154279
+    newTag: v1.0.0
   - name: ghcr.io/dwadispo-devops/e2e
-    newTag: 3dde709ad9a259e96374bf6732e5c5b076154279
+    newTag: v1.0.0
 replicas:
   - name: api-gateway
     count: 0
