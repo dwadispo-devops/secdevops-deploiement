@@ -1,0 +1,58 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: dwadispo-prod
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: dwadispo
+      environment: prod
+resources:
+  - ../../base
+  - namespace.yaml
+  - quota.yaml
+  - limitrange.yaml
+  - networkpolicy.yaml
+patches:
+  - path: patches/java-api-gateway.yaml
+  - path: patches/java-auth-service.yaml
+  - path: patches/java-eureka-server.yaml
+  - path: patches/java-medication-service.yaml
+  - path: patches/java-pharmacy-service.yaml
+  - path: patches/java-prescription-service.yaml
+  - target:
+      kind: StatefulSet
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 50m
+            memory: 96Mi
+          limits:
+            memory: 256Mi
+      - op: replace
+        path: /spec/volumeClaimTemplates/0/spec/resources/requests/storage
+        value: 1Gi
+  - target:
+      kind: Ingress
+      name: dwadispo
+    patch: |-
+      - op: add
+        path: /spec/rules/0/host
+        value: dwadispo.192.168.169.128.nip.io
+images:
+  - name: ghcr.io/dwadispo-devops/eureka-server
+    newTag: 3dde709ad9a259e96374bf6732e5c5b076154279
+  - name: ghcr.io/dwadispo-devops/api-gateway
+    newTag: 3dde709ad9a259e96374bf6732e5c5b076154279
+  - name: ghcr.io/dwadispo-devops/auth-service
+    newTag: 3dde709ad9a259e96374bf6732e5c5b076154279
+  - name: ghcr.io/dwadispo-devops/pharmacy-service
+    newTag: 3dde709ad9a259e96374bf6732e5c5b076154279
+  - name: ghcr.io/dwadispo-devops/medication-service
+    newTag: 3dde709ad9a259e96374bf6732e5c5b076154279
+  - name: ghcr.io/dwadispo-devops/prescription-service
+    newTag: 3dde709ad9a259e96374bf6732e5c5b076154279
+  - name: ghcr.io/dwadispo-devops/frontend
+    newTag: 3dde709ad9a259e96374bf6732e5c5b076154279
+  - name: ghcr.io/dwadispo-devops/e2e
+    newTag: 3dde709ad9a259e96374bf6732e5c5b076154279

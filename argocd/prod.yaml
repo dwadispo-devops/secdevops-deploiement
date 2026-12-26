@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dwadispo-prod
+  namespace: argocd
+  annotations:
+    notifications.argoproj.io/subscribe.on-deployed.slack-deploiements: ""
+    notifications.argoproj.io/subscribe.on-sync-failed.slack-deploiements: ""
+    notifications.argoproj.io/subscribe.on-health-degraded.slack-deploiements: ""
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/dwadispo-devops/secdevops-deploiement.git
+    targetRevision: main
+    path: overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: dwadispo-prod
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
