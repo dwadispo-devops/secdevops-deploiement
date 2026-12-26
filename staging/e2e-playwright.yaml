@@ -28,7 +28,7 @@ spec:
           image: ghcr.io/dwadispo-devops/e2e
           env:
             - name: E2E_BASE_URL
-              value: http://frontend:8080
+              value: http://traefik.kube-system.svc.cluster.local
             - name: E2E_API_URL
               value: http://api-gateway:8080
             - name: E2E_SWAGGER_UI
