@@ -58,12 +58,6 @@ images:
   - name: ghcr.io/dwadispo-devops/e2e
     newTag: v1.0.0
 replicas:
-  - name: api-gateway
-    count: 0
-  - name: auth-service
-    count: 0
-  - name: medication-service
-    count: 0
   - name: pharmacy-service
     count: 0
   - name: prescription-service
