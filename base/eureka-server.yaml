@@ -56,9 +56,12 @@ spec:
             failureThreshold: 36
           livenessProbe:
             httpGet: {path: /actuator/health/liveness, port: http}
+            timeoutSeconds: 5
+            failureThreshold: 6
             periodSeconds: 20
           readinessProbe:
             httpGet: {path: /actuator/health/readiness, port: http}
+            timeoutSeconds: 5
             periodSeconds: 10
           securityContext:
             allowPrivilegeEscalation: false
