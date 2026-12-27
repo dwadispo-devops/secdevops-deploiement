@@ -12,7 +12,6 @@ resources:
   - limitrange.yaml
   - networkpolicy.yaml
 patches:
-  - path: patches/sans-import.yaml
   - path: patches/java-api-gateway.yaml
   - path: patches/java-auth-service.yaml
   - path: patches/java-eureka-server.yaml
@@ -57,8 +56,3 @@ images:
     newTag: v1.0.0
   - name: ghcr.io/dwadispo-devops/e2e
     newTag: v1.0.0
-replicas:
-  - name: pharmacy-service
-    count: 0
-  - name: prescription-service
-    count: 0
