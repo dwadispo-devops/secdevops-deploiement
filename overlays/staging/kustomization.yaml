@@ -23,18 +23,18 @@ configMapGenerator:
       - charge/charge.js
 images:
   - name: ghcr.io/dwadispo-devops/eureka-server
-    newTag: 810fef816306e780765d5e46af82f26dffd99a69
+    newTag: 9780795518244fd0012021937e6dd40744a702a3
   - name: ghcr.io/dwadispo-devops/api-gateway
-    newTag: 810fef816306e780765d5e46af82f26dffd99a69
+    newTag: 9780795518244fd0012021937e6dd40744a702a3
   - name: ghcr.io/dwadispo-devops/auth-service
-    newTag: 810fef816306e780765d5e46af82f26dffd99a69
+    newTag: 9780795518244fd0012021937e6dd40744a702a3
   - name: ghcr.io/dwadispo-devops/pharmacy-service
-    newTag: 810fef816306e780765d5e46af82f26dffd99a69
+    newTag: 9780795518244fd0012021937e6dd40744a702a3
   - name: ghcr.io/dwadispo-devops/medication-service
-    newTag: 810fef816306e780765d5e46af82f26dffd99a69
+    newTag: 9780795518244fd0012021937e6dd40744a702a3
   - name: ghcr.io/dwadispo-devops/prescription-service
-    newTag: 810fef816306e780765d5e46af82f26dffd99a69
+    newTag: 9780795518244fd0012021937e6dd40744a702a3
   - name: ghcr.io/dwadispo-devops/frontend
-    newTag: 810fef816306e780765d5e46af82f26dffd99a69
+    newTag: 9780795518244fd0012021937e6dd40744a702a3
   - name: ghcr.io/dwadispo-devops/e2e
-    newTag: 810fef816306e780765d5e46af82f26dffd99a69
+    newTag: 9780795518244fd0012021937e6dd40744a702a3
